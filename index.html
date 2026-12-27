@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Улюблена гра: Книга Пушина</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'Nunito', 'sans-serif'],
+            sans: ['Nunito', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FFF9F4',
+            blush: '#FFE5EC',
+            mint: '#E2F5EC',
+            skysoft: '#E3F2FD',
+            lavender: '#EFE7FF',
+            cocoa: '#5C4B51',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --paper-left: #fffdf9;
+      --paper-right: #fffaf4;
+      --spine-shadow: rgba(92, 75, 81, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Nunito', system-ui, sans-serif;
+      color: #5c4b51;
+      background:
+        radial-gradient(circle at 12% 14%, #ffe8f0 0%, transparent 38%),
+        radial-gradient(circle at 88% 18%, #e4f2ff 0%, transparent 40%),
+        radial-gradient(circle at 22% 88%, #e5f6ed 0%, transparent 40%),
+        radial-gradient(circle at 82% 86%, #f0e8ff 0%, transparent 42%),
+        #fff7f2;
+      overflow-x: hidden;
+    }
+
+    /* Обкладинка та розворот книги */
+    .book-shell {
+      position: relative;
+      background: linear-gradient(145deg, #f6cddb, #ead9f8 52%, #d8ecfa);
+      border-radius: 30px;
+      padding: 14px;
+      box-shadow:
+        0 24px 55px rgba(92, 75, 81, 0.16),
+        inset 0 2px 0 rgba(255, 255, 255, 0.75);
+    }
+
+    .book-spread {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr;
+      border-radius: 22px;
+      overflow: hidden;
+      background: var(--paper-left);
+      box-shadow: inset 0 0 0 1px rgba(92, 75, 81, 0.08);
+      perspective: 1600px;
+    }
+
+    @media (min-width: 1024px) {
+      .book-spread {
+        grid-template-columns: 1.18fr 0.82fr;
+      }
+      .book-spine {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 54.15%;
+        width: 28px;
+        transform: translateX(-50%);
+        background: linear-gradient(
+          90deg,
+          rgba(92, 75, 81, 0.02) 0%,
+          var(--spine-shadow) 45%,
+          rgba(255, 255, 255, 0.65) 52%,
+          var(--spine-shadow) 58%,
+          rgba(92, 75, 81, 0.02) 100%
+        );
+        pointer-events: none;
+        z-index: 25;
+      }
+    }
+
+    .page-left {
+      position: relative;
+      background: linear-gradient(90deg, #fffdf9 0%, #fffaf4 94%, #f2e6dc 100%);
+      min-height: 490px;
+    }
+
+    .page-right {
+      position: relative;
+      background: linear-gradient(270deg, #fffdf9 0%, #fff9f2 94%, #f2e6dc 100%);
+      border-top: 1px dashed rgba(92, 75, 81, 0.14);
+    }
+
+    @media (min-width: 1024px) {
+      .page-right {
+        border-top: none;
+        border-left: 1px dashed rgba(92, 75, 81, 0.12);
+      }
+    }
+
+    /* Анімація гортання сторінки */
+    .flip-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 30;
+      border-radius: 22px;
+      background: linear-gradient(120deg, rgba(255, 255, 255, 0.85), rgba(255, 229, 236, 0.65) 55%, rgba(239, 231, 255, 0.72));
+      box-shadow: 0 18px 40px rgba(92, 75, 81, 0.2);
+    }
+
+    .flip-overlay.flip-next {
+      animation: flipNextAnim 0.42s cubic-bezier(0.22, 0.85, 0.36, 1) forwards;
+    }
+
+    .flip-overlay.flip-prev {
+      animation: flipPrevAnim 0.42s cubic-bezier(0.22, 0.85, 0.36, 1) forwards;
+    }
+
+    @keyframes flipNextAnim {
+      0% {
+        opacity: 0.92;
+        transform: rotateY(0deg) scale(1);
+        transform-origin: right center;
+      }
+      55% {
+        opacity: 0.84;
+        transform: rotateY(-68deg) scale(0.985);
+        transform-origin: right center;
+      }
+      100% {
+        opacity: 0;
+        transform: rotateY(-120deg) scale(0.97);
+        transform-origin: right center;
+      }
+    }
+
+    @keyframes flipPrevAnim {
+      0% {
+        opacity: 0.92;
+        transform: rotateY(0deg) scale(1);
+        transform-origin: left center;
+      }
+      55% {
+        opacity: 0.84;
+        transform: rotateY(68deg) scale(0.985);
+        transform-origin: left center;
+      }
+      100% {
+        opacity: 0;
+        transform: rotateY(120deg) scale(0.97);
+        transform-origin: left center;
+      }
+    }
+
+    .page-enter {
+      animation: pageFadeIn 0.28s ease-out;
+    }
+
+    @keyframes pageFadeIn {
+      from {
+        opacity: 0.35;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Інтерактивна сцена кімнати */
+    .room-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 460px;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .room-bg-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* Зони країв сторінки для перенесення Пушина в сусідню кімнату */
+    .edge-drop {
+      position: absolute;
+      top: 12%;
+      bottom: 12%;
+      width: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: #7c5667;
+      background: rgba(255, 255, 255, 0.45);
+      border: 2px dashed rgba(156, 108, 130, 0.45);
+      opacity: 0;
+      transition: opacity 0.2s ease, background 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .edge-drop.left {
+      left: 0;
+      border-left: none;
+      border-radius: 0 18px 18px 0;
+    }
+
+    .edge-drop.right {
+      right: 0;
+      border-right: none;
+      border-radius: 18px 0 0 18px;
+    }
+
+    .edge-drop.active {
+      opacity: 0.85;
+    }
+
+    .edge-drop.highlight {
+      opacity: 1;
+      background: rgba(255, 229, 236, 0.95);
+      transform: scale(1.06);
+    }
+
+    /* Перетягувані предмети */
+    .draggable-item {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      z-index: 10;
+      transition: filter 0.16s ease, transform 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .draggable-item:hover {
+      filter: drop-shadow(0 6px 10px rgba(92, 75, 81, 0.18));
+    }
+
+    .draggable-item.dragging {
+      cursor: grabbing;
+      z-index: 40;
+      transform: translate(-50%, -50%) scale(1.1);
+      filter: drop-shadow(0 12px 18px rgba(92, 75, 81, 0.26));
+    }
+
+    .draggable-item.bounce {
+      animation: itemBounce 0.36s ease;
+    }
+
+    @keyframes itemBounce {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      45% { transform: translate(-50%, -50%) scale(1.18) rotate(-4deg); }
+      75% { transform: translate(-50%, -50%) scale(0.96) rotate(3deg); }
+    }
+
+    .item-chip {
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      color: #5c4b51;
+      border: 1px solid rgba(92, 75, 81, 0.12);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* Кіт Пушин */
+    .pusheen-actor {
+      position: absolute;
+      width: 148px;
+      height: 128px;
+      transform: translate(-50%, -50%);
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      z-index: 22;
+      filter: drop-shadow(0 8px 14px rgba(92, 75, 81, 0.18));
+    }
+
+    .pusheen-actor.dragging {
+      cursor: grabbing;
+      z-index: 45;
+      transform: translate(-50%, -50%) scale(1.08);
+      filter: drop-shadow(0 16px 24px rgba(92, 75, 81, 0.28));
+    }
+
+    .pusheen-actor.happy {
+      animation: pusheenHop 0.45s ease;
+    }
+
+    @keyframes pusheenHop {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      45% { transform: translate(-50%, -50%) scale(1.09) translateY(-8px); }
+    }
+
+    .pusheen-tail {
+      transform-origin: 28px 88px;
+      animation: tailWag 3.2s ease-in-out infinite;
+    }
+
+    @keyframes tailWag {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(9deg); }
+    }
+
+    /* Маленькі стрілки гортання внизу */
+    .mini-arrow-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 800;
+      color: #5c4b51;
+      background: #ffffff;
+      border: 1.5px solid #f2cad8;
+      box-shadow: 0 3px 8px rgba(92, 75, 81, 0.1);
+      transition: transform 0.14s ease, background 0.14s ease, opacity 0.14s ease;
+    }
+
+    .mini-arrow-btn:hover:not(:disabled) {
+      background: #ffe9f0;
+      transform: translateY(-1px);
+    }
+
+    .mini-arrow-btn:active:not(:disabled) {
+      transform: scale(0.92);
+    }
+
+    .mini-arrow-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Підказка-бульбашка на сцені */
+    .stage-toast {
+      position: absolute;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      z-index: 35;
+      background: rgba(255, 255, 255, 0.94);
+      color: #5c4b51;
+      border: 1px solid rgba(92, 75, 81, 0.14);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(92, 75, 81, 0.12);
+      white-space: nowrap;
+      max-width: 92%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-5 lg:p-7">
+  <div class="max-w-6xl mx-auto space-y-4">
+    <!-- Верхня панель керування -->
+    <header class="bg-white/85 backdrop-blur-md rounded-3xl px-4 py-3.5 sm:px-6 border border-pink-100 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div>
+        <div class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#9a5f76] bg-[#ffe8f0] px-3 py-1 rounded-full">
+          <span>📖</span>
+          <span>Улюблена гра</span>
+        </div>
+        <h1 class="font-display text-2xl sm:text-3xl font-bold text-[#5c4b51] mt-1">
+          Книга Пушина
+        </h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="summonPusheenBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-2xl bg-[#ffe8f0] hover:bg-[#ffd8e6] text-[#5c4b51] text-xs sm:text-sm font-extrabold border border-pink-200 transition active:scale-95 flex items-center gap-1.5"
+        >
+          <span>🐾</span>
+          <span>Покликати Пушина сюди</span>
+        </button>
+
+        <button
+          id="soundToggleBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-2xl bg-[#e3f2fd] hover:bg-[#d1e9fc] text-[#455e73] text-xs sm:text-sm font-extrabold border border-sky-200 transition active:scale-95 flex items-center gap-1.5"
+        >
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel">Звук: увімк.</span>
+        </button>
+
+        <button
+          id="resetAllBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-2xl bg-[#e2f5ec] hover:bg-[#d0ede0] text-[#456355] text-xs sm:text-sm font-extrabold border border-emerald-200 transition active:scale-95 flex items-center gap-1.5"
+        >
+          <span>↺</span>
+          <span>Скинути кімнату</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Розгорнута книга -->
+    <main class="book-shell">
+      <div class="book-spread">
+        <div class="book-spine" aria-hidden="true"></div>
+        <div id="flipOverlay" class="flip-overlay" aria-hidden="true"></div>
+
+        <!-- Ліва сторінка: інтерактивна кімната -->
+        <section class="page-left flex flex-col">
+          <div class="px-4 py-3 border-b border-pink-100/90 flex flex-wrap items-center justify-between gap-2 bg-white/75">
+            <div class="flex items-center gap-2">
+              <span id="roomBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[#ffe8f0] text-[#8b5269]">Кімната 1</span>
+              <h2 id="roomTitle" class="font-display text-lg sm:text-xl font-bold text-[#5c4b51]">Спальня</h2>
+            </div>
+            <span id="pusheenLocationTag" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#efe7ff] text-[#66538f]">
+              Пушин тут
+            </span>
+          </div>
+
+          <div id="roomStage" class="room-stage flex-1">
+            <!-- SVG-фон кімнати -->
+            <svg id="roomBgSvg" class="room-bg-svg" viewBox="0 0 700 500" preserveAspectRatio="none" aria-hidden="true"></svg>
+
+            <!-- Краї для перенесення Пушина в іншу кімнату -->
+            <div id="edgePrevDrop" class="edge-drop left" title="Перенести Пушина в попередню кімнату">←</div>
+            <div id="edgeNextDrop" class="edge-drop right" title="Перенести Пушина в наступну кімнату">→</div>
+
+            <!-- Контейнер предметів кімнати -->
+            <div id="itemsLayer" class="absolute inset-0"></div>
+
+            <!-- Перетягуваний кіт Пушин -->
+            <div id="pusheenActor" class="pusheen-actor" style="left: 52%; top: 62%;" aria-label="Кіт Пушин">
+              <svg viewBox="0 0 180 155" class="w-full h-full overflow-visible">
+                <!-- Тінь -->
+                <ellipse cx="94" cy="134" rx="54" ry="11" fill="rgba(92,75,81,0.16)" />
+
+                <!-- Хвіст -->
+                <g class="pusheen-tail">
+                  <path d="M 38 106 Q 10 96 18 72 Q 24 58 38 68" fill="none" stroke="#8F96A3" stroke-width="12" stroke-linecap="round" />
+                  <path d="M 21 80 Q 25 71 32 74" fill="none" stroke="#636A78" stroke-width="4" stroke-linecap="round" />
+                </g>
+
+                <!-- Тулуб та голова -->
+                <path
+                  d="M 48 112 Q 44 58 76 42 L 66 22 L 90 36 Q 102 34 114 36 L 138 22 L 128 42 Q 154 58 150 112 Q 148 132 99 132 Q 50 132 48 112 Z"
+                  fill="#A5ACB8"
+                  stroke="#7D8492"
+                  stroke-width="3"
+                  stroke-linejoin="round"
+                />
+
+                <!-- Смужки на спині/лобі -->
+                <path d="M 92 40 L 92 55 M 102 40 L 102 55 M 112 41 L 112 55" stroke="#6B7280" stroke-width="4.5" stroke-linecap="round" />
+                <path d="M 55 86 L 68 89 M 54 98 L 69 99" stroke="#6B7280" stroke-width="4" stroke-linecap="round" />
+
+                <!-- Лапки -->
+                <ellipse cx="72" cy="126" rx="13" ry="8" fill="#9AA1AE" stroke="#7D8492" stroke-width="2.5" />
+                <ellipse cx="122" cy="126" rx="13" ry="8" fill="#9AA1AE" stroke="#7D8492" stroke-width="2.5" />
+
+                <!-- Очі, ніс, ротик -->
+                <circle cx="80" cy="79" r="5.5" fill="#3F373B" />
+                <circle cx="118" cy="79" r="5.5" fill="#3F373B" />
+                <circle cx="78" cy="77" r="1.8" fill="#FFFFFF" />
+                <circle cx="116" cy="77" r="1.8" fill="#FFFFFF" />
+                <ellipse cx="99" cy="87" rx="4.2" ry="3" fill="#FF9EB5" />
+                <path d="M 91 92 Q 95 97 99 92 Q 103 97 107 92" fill="none" stroke="#3F373B" stroke-width="2.8" stroke-linecap="round" />
+
+                <!-- Щічки -->
+                <ellipse cx="67" cy="89" rx="7" ry="4.2" fill="#FFB5C8" opacity="0.72" />
+                <ellipse cx="131" cy="89" rx="7" ry="4.2" fill="#FFB5C8" opacity="0.72" />
+
+                <!-- Вуса -->
+                <path d="M 52 84 L 64 86 M 52 92 L 64 92" stroke="#5E6470" stroke-width="2.4" stroke-linecap="round" />
+                <path d="M 134 86 L 146 84 M 134 92 L 146 92" stroke="#5E6470" stroke-width="2.4" stroke-linecap="round" />
+
+                <!-- Аксесуари гардероба -->
+                <!-- Капелюшок -->
+                <g id="acc-hat" class="hidden">
+                  <ellipse cx="99" cy="36" rx="44" ry="9" fill="#FFE082" stroke="#D9A72A" stroke-width="2.4" />
+                  <path d="M 68 35 Q 72 12 99 12 Q 126 12 130 35 Z" fill="#FFD166" stroke="#D9A72A" stroke-width="2.4" />
+                  <rect x="69" y="29" width="60" height="7" rx="3" fill="#FF8FAB" />
+                </g>
+
+                <!-- Корона -->
+                <g id="acc-crown" class="hidden">
+                  <path d="M 70 33 L 64 11 L 83 23 L 99 6 L 115 23 L 134 11 L 128 33 Z" fill="#FFD166" stroke="#D9A426" stroke-width="2.4" stroke-linejoin="round" />
+                  <circle cx="99" cy="23" r="4" fill="#FF6B8B" />
+                  <circle cx="81" cy="25" r="3" fill="#7CC6FE" />
+                  <circle cx="117" cy="25" r="3" fill="#7CC6FE" />
+                </g>
+
+                <!-- Бантик -->
+                <g id="acc-bow" class="hidden">
+                  <path d="M 99 44 L 80 32 L 82 55 Z" fill="#FF8FAB" stroke="#D46685" stroke-width="2" stroke-linejoin="round" />
+                  <path d="M 99 44 L 118 32 L 116 55 Z" fill="#FF8FAB" stroke="#D46685" stroke-width="2" stroke-linejoin="round" />
+                  <circle cx="99" cy="44" r="6" fill="#FFC2D1" stroke="#D46685" stroke-width="2" />
+                </g>
+
+                <!-- Окуляри -->
+                <g id="acc-glasses" class="hidden">
+                  <rect x="64" y="69" width="28" height="20" rx="6" fill="rgba(255,255,255,0.28)" stroke="#3F373B" stroke-width="3" />
+                  <rect x="106" y="69" width="28" height="20" rx="6" fill="rgba(255,255,255,0.28)" stroke="#3F373B" stroke-width="3" />
+                  <path d="M 92 78 L 106 78" stroke="#3F373B" stroke-width="3" />
+                </g>
+
+                <!-- Шарф -->
+                <g id="acc-scarf" class="hidden">
+                  <path d="M 62 110 Q 99 124 136 110 L 133 124 Q 99 136 65 124 Z" fill="#80C7B7" stroke="#4D9484" stroke-width="2.2" />
+                  <path d="M 114 121 L 122 144 L 135 141 L 128 119 Z" fill="#80C7B7" stroke="#4D9484" stroke-width="2.2" />
+                </g>
+
+                <!-- Навушники -->
+                <g id="acc-headphones" class="hidden">
+                  <path d="M 55 74 Q 55 18 99 18 Q 143 18 143 74" fill="none" stroke="#6D7A96" stroke-width="7" stroke-linecap="round" />
+                  <rect x="42" y="58" width="18" height="32" rx="8" fill="#FF9EB5" stroke="#D16B86" stroke-width="2.2" />
+                  <rect x="138" y="58" width="18" height="32" rx="8" fill="#FF9EB5" stroke="#D16B86" stroke-width="2.2" />
+                </g>
+              </svg>
+            </div>
+
+            <div id="stageToast" class="stage-toast">Перетягуй предмети або Пушина. Тягни Пушина за край сторінки, щоб перевести в іншу кімнату!</div>
+          </div>
+        </section>
+
+        <!-- Права сторінка: гардероб та достовірні факти -->
+        <aside class="page-right p-4 sm:p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-4">
+            <!-- Гардероб / Примірочна -->
+            <section class="bg-[#faf5ff] rounded-2xl p-3.5 border border-purple-100">
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div>
+                  <h3 class="font-display font-bold text-base text-[#5c4b51] flex items-center gap-1.5">
+                    <span>👗</span>
+                    <span>Гардероб Пушина</span>
+                  </h3>
+                  <p class="text-xs text-[#7a6870]">Натисни на аксесуар, щоб приміряти або зняти.</p>
+                </div>
+                <button
+                  id="clearOutfitBtn"
+                  type="button"
+                  class="text-xs font-extrabold px-2.5 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-[#7d5263] border border-rose-200 transition active:scale-95"
+                >
+                  Зняти все
+                </button>
+              </div>
+              <div id="wardrobeGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+            </section>
+
+            <!-- Достовірні факти про Пушина -->
+            <section class="bg-[#fff6f9] rounded-2xl p-4 border border-pink-100">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#9c5a74] bg-white px-2.5 py-1 rounded-full border border-pink-200">
+                  Цікавий факт <span id="factCounter">1/6</span>
+                </span>
+                <button
+                  id="nextFactBtn"
+                  type="button"
+                  class="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-white hover:bg-pink-50 text-[#7a5463] border border-pink-200 transition active:scale-95"
+                >
+                  Інший факт ↻
+                </button>
+              </div>
+              <h3 id="factTitle" class="font-display font-bold text-base sm:text-lg text-[#5c4b51] mb-1.5"></h3>
+              <p id="factText" class="text-sm text-[#6b5860] leading-relaxed"></p>
+              <p id="factSource" class="text-[11px] text-[#9b848d] mt-2.5"></p>
+            </section>
+          </div>
+
+          <!-- Швидкий список кімнат -->
+          <div class="bg-[#f2faf6] rounded-2xl p-3 border border-emerald-100">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#4b6f5e] mb-2">
+              Усі кімнати книги
+            </div>
+            <div id="roomQuickList" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Нижня панель гортання з маленькими стрілками -->
+      <footer class="mt-3 px-2 py-1 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs font-bold text-[#6e5a62]">
+          Кімната з Пушином: <span id="pusheenRoomName" class="text-[#8d4f68]">Спальня</span>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button id="prevPageBtn" type="button" class="mini-arrow-btn" aria-label="Попередня сторінка">←</button>
+          <div id="pageDots" class="flex items-center gap-1.5" aria-label="Індикатор сторінок"></div>
+          <span id="pageIndicator" class="text-xs font-extrabold text-[#5c4b51] min-w-[42px] text-center">1 / 6</span>
+          <button id="nextPageBtn" type="button" class="mini-arrow-btn" aria-label="Наступна сторінка">→</button>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'pusheen_book_full_v1';
+
+      const ACCESSORIES = [
+        { id: 'hat', label: 'Капелюшок', icon: '👒' },
+        { id: 'bow', label: 'Бантик', icon: '🎀' },
+        { id: 'glasses', label: 'Окуляри', icon: '🕶️' },
+        { id: 'scarf', label: 'Шарф', icon: '🧣' },
+        { id: 'headphones', label: 'Навушники', icon: '🎧' },
+        { id: 'crown', label: 'Корона', icon: '👑' },
+      ];
+
+      // Достовірні факти про Пушина (Клер Белтон, 2010, Everyday Cute, ірландське puisín, GIF/стікери/книги)
+      const FACTS = [
+        {
+          title: 'Створена Клер Белтон у 2010 році',
+          text: 'Пушин придумала ілюстраторка Клер Белтон (разом з Ендрю Даффом) у 2010 році для вебкоміксу «Pusheen the Cat».',
+          source: 'Перевірена довідка: історія Pusheen / Pusheen Corp'
+        },
+        {
+          title: 'Назва походить від ірландського «puisín»',
+          text: 'Ім’я Пушин пов’язане з ірландським словом «puisín», яке означає «кошеня».',
+          source: 'Перевірена довідка: етимологія імені Pusheen'
+        },
+        {
+          title: 'Дебют на сайті Everyday Cute',
+          text: 'Персонаж уперше з’явився у вебкоміксах на блозі Everyday Cute як пухка сіра смугаста кішка.',
+          source: 'Перевірена довідка: хронологія коміксу Pusheen'
+        },
+        {
+          title: 'Світова популярність у GIF та стікерах',
+          text: 'Короткі анімовані GIF-сцени та набори стікерів зробили Пушин впізнаваною у соцмережах і месенджерах.',
+          source: 'Перевірена довідка: офіційні релізи Pusheen'
+        },
+        {
+          title: 'Ілюстровані книги та колекції',
+          text: 'Окрім коміксів, виходили ілюстровані книги (зокрема «I Am Pusheen the Cat»), мерч і тематичні добірки.',
+          source: 'Перевірена довідка: бібліографія Pusheen'
+        },
+        {
+          title: 'Любов до смаколиків і затишку',
+          text: 'В образах Пушин часто обігруються дрімота, піца, пончики, чай і затишні домашні ритуали.',
+          source: 'Перевірена довідка: офіційний каталог Pusheen'
+        }
+      ];
+
+      // 6 кімнат з обов'язковими наборами предметів
+      const ROOMS = [
+        {
+          id: 'bedroom',
+          badge: 'Кімната 1',
+          title: 'Спальня',
+          bgType: 'bedroom',
+          items: [
+            { id: 'bed', name: 'Ліжко', icon: '🛏️', x: 18, y: 66, size: 58, reply: 'Ліжко готове до солодкого сну!' },
+            { id: 'pillow', name: 'Подушка', icon: '☁️', x: 31, y: 49, size: 38, reply: 'М’яка хмаринка-подушка.' },
+            { id: 'nightlamp', name: 'Нічник', icon: '🏮', x: 12, y: 31, size: 40, reply: 'Тепле світло нічника.' },
+            { id: 'rug', name: 'Килим', icon: '🪷', x: 76, y: 78, size: 52, reply: 'Пухнастий килимок для лапок.' },
+            { id: 'wardrobe', name: 'Шафа', icon: '🚪', x: 84, y: 34, size: 54, reply: 'У шафі лежать улюблені речі.' },
+            { id: 'plush', name: 'Іграшка', icon: '🧸', x: 42, y: 76, size: 40, reply: 'Плюшевий друг Пушина!' },
+          ],
+        },
+        {
+          id: 'kitchen',
+          badge: 'Кімната 2',
+          title: 'Кухня',
+          bgType: 'kitchen',
+          items: [
+            { id: 'stove', name: 'Плита', icon: '🔥', x: 16, y: 68, size: 48, reply: 'Плита вже розігріта.' },
+            { id: 'fridge', name: 'Холодильник', icon: '🧊', x: 84, y: 36, size: 54, reply: 'У холодильнику є смаколики.' },
+            { id: 'table', name: 'Стіл', icon: '🍽️', x: 33, y: 79, size: 46, reply: 'Стіл накрито до обіду.' },
+            { id: 'cup', name: 'Чашка', icon: '🍵', x: 24, y: 47, size: 38, reply: 'Ароматний теплий чай.' },
+            { id: 'pizza', name: 'Піца', icon: '🍕', x: 73, y: 67, size: 44, reply: 'Скибочка смачної піци!' },
+            { id: 'donut', name: 'Пончик', icon: '🍩', x: 64, y: 44, size: 40, reply: 'Рожева глазур — улюблене!' },
+            { id: 'pan', name: 'Сковорідка', icon: '🍳', x: 14, y: 34, size: 44, reply: 'Хтось готує сніданок!' },
+          ],
+        },
+        {
+          id: 'living',
+          badge: 'Кімната 3',
+          title: 'Вітальня',
+          bgType: 'living',
+          items: [
+            { id: 'sofa', name: 'Диван', icon: '🛋️', x: 20, y: 69, size: 58, reply: 'Найзручніший диван у домі.' },
+            { id: 'tv', name: 'Телевізор', icon: '📺', x: 78, y: 34, size: 54, reply: 'Час вечірнього мультфільму!' },
+            { id: 'coffeeTable', name: 'Журнальний столик', icon: '☕', x: 38, y: 80, size: 44, reply: 'На столику чекає напій.' },
+            { id: 'blanket', name: 'Плед', icon: '🧶', x: 28, y: 51, size: 42, reply: 'Теплий плед для затишку.' },
+            { id: 'plant', name: 'Рослина', icon: '🌿', x: 85, y: 72, size: 46, reply: 'Зелена рослина освіжає кімнату.' },
+            { id: 'lamp', name: 'Лампа', icon: '💡', x: 12, y: 32, size: 42, reply: 'М’яке вечірнє освітлення.' },
+          ],
+        },
+        {
+          id: 'gaming',
+          badge: 'Кімната 4',
+          title: 'Ігрова / Кабінет',
+          bgType: 'gaming',
+          items: [
+            { id: 'desk', name: 'Стіл', icon: '🪵', x: 24, y: 73, size: 50, reply: 'Робочий стіл геймера.' },
+            { id: 'monitor', name: 'Монітор', icon: '🖥️', x: 28, y: 49, size: 50, reply: 'Новий рівень уже завантажено!' },
+            { id: 'gamepad', name: 'Геймпад', icon: '🎮', x: 72, y: 74, size: 46, reply: 'Готовий до кооперативу!' },
+            { id: 'keyboard', name: 'Клавіатура', icon: '⌨️', x: 45, y: 80, size: 42, reply: 'Тихий клік клавіш.' },
+            { id: 'chair', name: 'Крісло', icon: '🪑', x: 84, y: 56, size: 48, reply: 'Зручне крісло для марафону.' },
+            { id: 'bookshelf', name: 'Полиця з книгами', icon: '📚', x: 78, y: 27, size: 52, reply: 'Колекція коміксів та артбуків.' },
+          ],
+        },
+        {
+          id: 'bathroom',
+          badge: 'Кімната 5',
+          title: 'Ванна кімната',
+          bgType: 'bathroom',
+          items: [
+            { id: 'tub', name: 'Ванна', icon: '🛁', x: 22, y: 71, size: 58, reply: 'Тепла ванна з піною!' },
+            { id: 'mirror', name: 'Дзеркало', icon: '🪞', x: 77, y: 31, size: 50, reply: 'Який гарний образ Пушина!' },
+            { id: 'towel', name: 'Рушник', icon: '🧻', x: 86, y: 66, size: 44, reply: 'Свіжий м’який рушник.' },
+            { id: 'duck', name: 'Качечка', icon: '🦆', x: 37, y: 55, size: 40, reply: 'Кря! Качечка чекає у воді.' },
+            { id: 'bubbles', name: 'Бульбашки', icon: '🫧', x: 22, y: 36, size: 44, reply: 'Легкі мильні бульбашки.' },
+            { id: 'sink', name: 'Раковина', icon: '🚰', x: 64, y: 78, size: 46, reply: 'Чистота і свіжість.' },
+          ],
+        },
+        {
+          id: 'garden',
+          badge: 'Кімната 6',
+          title: 'Сад / Балкон',
+          bgType: 'garden',
+          items: [
+            { id: 'fence', name: 'Паркан', icon: '🛖', x: 16, y: 68, size: 50, reply: 'Дерев’яний парканчик.' },
+            { id: 'flowers', name: 'Квіти', icon: '🌷', x: 33, y: 80, size: 46, reply: 'Квітнуть весняні тюльпани.' },
+            { id: 'tree', name: 'Дерево', icon: '🌳', x: 83, y: 36, size: 58, reply: 'Тінь від дерева у сонячний день.' },
+            { id: 'bench', name: 'Лавка', icon: '🪵', x: 74, y: 76, size: 50, reply: 'Місце для відпочинку на балконі.' },
+            { id: 'wateringCan', name: 'Лійка', icon: '🚿', x: 16, y: 38, size: 42, reply: 'Час полити квіти.' },
+            { id: 'butterflies', name: 'Метелики', icon: '🦋', x: 46, y: 26, size: 42, reply: 'Метелики кружляють у повітрі!' },
+          ],
+        },
+      ];
+
+      const state = {
+        pageIndex: 0,
+        factIndex: 0,
+        pusheenRoomIndex: 0,
+        pusheenPos: { x: 54, y: 63 },
+        outfit: new Set(),
+        soundEnabled: true,
+        roomItemPositions: {},
+      };
+
+      // DOM-елементи
+      const flipOverlay = document.getElementById('flipOverlay');
+      const roomBadge = document.getElementById('roomBadge');
+      const roomTitle = document.getElementById('roomTitle');
+      const pusheenLocationTag = document.getElementById('pusheenLocationTag');
+      const pusheenRoomName = document.getElementById('pusheenRoomName');
+      const roomStage = document.getElementById('roomStage');
+      const roomBgSvg = document.getElementById('roomBgSvg');
+      const itemsLayer = document.getElementById('itemsLayer');
+      const pusheenActor = document.getElementById('pusheenActor');
+      const edgePrevDrop = document.getElementById('edgePrevDrop');
+      const edgeNextDrop = document.getElementById('edgeNextDrop');
+      const stageToast = document.getElementById('stageToast');
+      const wardrobeGrid = document.getElementById('wardrobeGrid');
+      const factCounter = document.getElementById('factCounter');
+      const factTitle = document.getElementById('factTitle');
+      const factText = document.getElementById('factText');
+      const factSource = document.getElementById('factSource');
+      const roomQuickList = document.getElementById('roomQuickList');
+      const pageDots = document.getElementById('pageDots');
+      const pageIndicator = document.getElementById('pageIndicator');
+      const prevPageBtn = document.getElementById('prevPageBtn');
+      const nextPageBtn = document.getElementById('nextPageBtn');
+
+      let toastTimer = null;
+      function showToast(message) {
+        stageToast.textContent = message;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          stageToast.textContent = 'Перетягуй предмети або Пушина. Тягни Пушина за край сторінки, щоб перевести в іншу кімнату!';
+        }, 2800);
+      }
+
+      // Звукові ефекти Web Audio API
+      let audioCtx = null;
+      function playSound(kind) {
+        if (!state.soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          if (kind === 'flip') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(340, now);
+            osc.frequency.exponentialRampToValueAtTime(530, now + 0.11);
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            osc.start(now);
+            osc.stop(now + 0.14);
+          } else if (kind === 'dress') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(600, now);
+            osc.frequency.exponentialRampToValueAtTime(860, now + 0.1);
+            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+            osc.start(now);
+            osc.stop(now + 0.13);
+          } else if (kind === 'meow') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(640, now);
+            osc.frequency.exponentialRampToValueAtTime(900, now + 0.11);
+            osc.frequency.exponentialRampToValueAtTime(540, now + 0.26);
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.start(now);
+            osc.stop(now + 0.28);
+          } else {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(440, now);
+            gain.gain.setValueAtTime(0.035, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+            osc.start(now);
+            osc.stop(now + 0.08);
+          }
+        } catch (_) {
+          // Безпечно ігноруємо обмеження аудіо
+        }
+      }
+
+      function initDefaultItems() {
+        state.roomItemPositions = {};
+        ROOMS.forEach((room) => {
+          state.roomItemPositions[room.id] = room.items.map((item) => ({ ...item }));
+        });
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            pageIndex: state.pageIndex,
+            factIndex: state.factIndex,
+            pusheenRoomIndex: state.pusheenRoomIndex,
+            pusheenPos: state.pusheenPos,
+            outfit: Array.from(state.outfit),
+            soundEnabled: state.soundEnabled,
+            roomItemPositions: state.roomItemPositions,
+          }));
+        } catch (_) {
+          // Ігноруємо помилки сховища
+        }
+      }
+
+      function loadState() {
+        initDefaultItems();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (typeof saved.pageIndex === 'number' && saved.pageIndex >= 0 && saved.pageIndex < ROOMS.length) {
+            state.pageIndex = saved.pageIndex;
+          }
+          if (typeof saved.factIndex === 'number') {
+            state.factIndex = Math.abs(saved.factIndex) % FACTS.length;
+          }
+          if (typeof saved.pusheenRoomIndex === 'number' && saved.pusheenRoomIndex >= 0 && saved.pusheenRoomIndex < ROOMS.length) {
+            state.pusheenRoomIndex = saved.pusheenRoomIndex;
+          }
+          if (saved.pusheenPos && typeof saved.pusheenPos.x === 'number' && typeof saved.pusheenPos.y === 'number') {
+            state.pusheenPos = { x: saved.pusheenPos.x, y: saved.pusheenPos.y };
+          }
+          if (Array.isArray(saved.outfit)) {
+            state.outfit = new Set(saved.outfit.filter((id) => ACCESSORIES.some((a) => a.id === id)));
+          }
+          if (typeof saved.soundEnabled === 'boolean') {
+            state.soundEnabled = saved.soundEnabled;
+          }
+          if (saved.roomItemPositions && typeof saved.roomItemPositions === 'object') {
+            ROOMS.forEach((room) => {
+              const savedRoomItems = saved.roomItemPositions[room.id];
+              if (Array.isArray(savedRoomItems)) {
+                state.roomItemPositions[room.id] = room.items.map((def) => {
+                  const found = savedRoomItems.find((s) => s.id === def.id);
+                  return found && typeof found.x === 'number' && typeof found.y === 'number'
+                    ? { ...def, x: found.x, y: found.y }
+                    : { ...def };
+                });
+              }
+            });
+          }
+        } catch (_) {
+          initDefaultItems();
+        }
+      }
+
+      function syncSoundUI() {
+        document.getElementById('soundIcon').textContent = state.soundEnabled ? '🔊' : '🔇';
+        document.getElementById('soundLabel').textContent = state.soundEnabled ? 'Звук: увімк.' : 'Звук: вимк.';
+      }
+
+      function renderRoomBg(type) {
+        const backgrounds = {
+          bedroom: `
+            <rect width="700" height="500" fill="#FFF3F8" />
+            <rect x="0" y="340" width="700" height="160" fill="#F6E2F0" />
+            <rect x="65" y="64" width="175" height="122" rx="22" fill="#E8F4FF" stroke="#C4DCF5" stroke-width="5" />
+            <line x1="152" y1="64" x2="152" y2="186" stroke="#C4DCF5" stroke-width="4" />
+            <line x1="65" y1="125" x2="240" y2="125" stroke="#C4DCF5" stroke-width="4" />
+            <circle cx="575" cy="92" r="42" fill="#FFF1B8" />
+            <line x1="0" y1="340" x2="700" y2="340" stroke="#E5C0D8" stroke-width="4" />
+          `,
+          kitchen: `
+            <rect width="700" height="500" fill="#FFF8EC" />
+            <rect x="0" y="344" width="700" height="156" fill="#FCE2C4" />
+            <rect x="0" y="254" width="700" height="90" fill="#E6F5EE" opacity="0.75" />
+            <path d="M0 299 H700 M140 254 V344 M280 254 V344 M420 254 V344 M560 254 V344" stroke="#D3EAE0" stroke-width="2" />
+            <line x1="0" y1="344" x2="700" y2="344" stroke="#E7C098" stroke-width="4" />
+          `,
+          living: `
+            <rect width="700" height="500" fill="#F4F1FF" />
+            <rect x="0" y="346" width="700" height="154" fill="#E5DCF9" />
+            <ellipse cx="350" cy="416" rx="220" ry="44" fill="#FFF3F7" stroke="#E5C5D3" stroke-width="3" />
+            <rect x="235" y="72" width="230" height="118" rx="18" fill="#FFFDF9" stroke="#D2C5EE" stroke-width="5" />
+            <line x1="0" y1="346" x2="700" y2="346" stroke="#C5B6E8" stroke-width="4" />
+          `,
+          gaming: `
+            <rect width="700" height="500" fill="#ECEBFF" />
+            <rect x="0" y="350" width="700" height="150" fill="#D7D1F9" />
+            <rect x="46" y="62" width="608" height="16" rx="8" fill="#B9B0EC" />
+            <circle cx="115" cy="134" r="36" fill="#FFD6E7" opacity="0.65" />
+            <circle cx="585" cy="128" r="34" fill="#C7F2E3" opacity="0.65" />
+            <line x1="0" y1="350" x2="700" y2="350" stroke="#B4A9E9" stroke-width="4" />
+          `,
+          bathroom: `
+            <rect width="700" height="500" fill="#EBF8FF" />
+            <rect x="0" y="344" width="700" height="156" fill="#D5EFF8" />
+            <path d="M0 112 H700 M0 228 H700 M140 0 V344 M280 0 V344 M420 0 V344 M560 0 V344" stroke="#C7E6F4" stroke-width="2" />
+            <line x1="0" y1="344" x2="700" y2="344" stroke="#A6D4E7" stroke-width="4" />
+          `,
+          garden: `
+            <rect width="700" height="500" fill="#E8F8FF" />
+            <path d="M0 328 Q175 294 350 328 T700 328 L700 500 L0 500 Z" fill="#D1F0DC" />
+            <circle cx="595" cy="84" r="48" fill="#FFE584" />
+            <path d="M40 328 Q72 280 104 328 M590 328 Q624 274 658 328" fill="none" stroke="#93D1AE" stroke-width="5" stroke-linecap="round" />
+          `,
+        };
+        roomBgSvg.innerHTML = backgrounds[type] || backgrounds.bedroom;
+      }
+
+      function syncOutfit() {
+        ACCESSORIES.forEach((acc) => {
+          const el = document.getElementById(`acc-${acc.id}`);
+          if (el) el.classList.toggle('hidden', !state.outfit.has(acc.id));
+        });
+        renderWardrobe();
+        saveState();
+      }
+
+      function renderWardrobe() {
+        wardrobeGrid.innerHTML = '';
+        ACCESSORIES.forEach((acc) => {
+          const active = state.outfit.has(acc.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `px-2.5 py-2 rounded-xl text-xs font-extrabold border transition flex items-center gap-1.5 active:scale-95 ${
+            active
+              ? 'bg-[#ffe3ec] text-[#7c3f59] border-pink-300 shadow-sm'
+              : 'bg-white text-[#5c4b51] border-purple-100 hover:bg-purple-50'
+          }`;
+          btn.innerHTML = `<span>${acc.icon}</span><span class="truncate">${acc.label}</span>`;
+          btn.addEventListener('click', () => {
+            if (state.outfit.has(acc.id)) {
+              state.outfit.delete(acc.id);
+              playSound('tap');
+              showToast(`Зняли аксесуар: ${acc.label}.`);
+            } else {
+              state.outfit.add(acc.id);
+              playSound('dress');
+              pusheenActor.classList.remove('happy');
+              void pusheenActor.offsetWidth;
+              pusheenActor.classList.add('happy');
+              showToast(`На Пушині тепер є: ${acc.label}!`);
+            }
+            syncOutfit();
+          });
+          wardrobeGrid.appendChild(btn);
+        });
+      }
+
+      function renderFact() {
+        const fact = FACTS[state.factIndex % FACTS.length];
+        factCounter.textContent = `${(state.factIndex % FACTS.length) + 1}/${FACTS.length}`;
+        factTitle.textContent = fact.title;
+        factText.textContent = fact.text;
+        factSource.textContent = fact.source;
+      }
+
+      function attachDrag(element, onMove, isPusheen = false) {
+        let pointerId = null;
+        let moved = false;
+        let startX = 0;
+        let startY = 0;
+
+        element.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          pointerId = e.pointerId;
+          moved = false;
+          startX = e.clientX;
+          startY = e.clientY;
+          element.setPointerCapture(pointerId);
+          element.classList.add('dragging');
+          if (isPusheen) {
+            edgePrevDrop.classList.toggle('active', state.pageIndex > 0);
+            edgeNextDrop.classList.toggle('active', state.pageIndex < ROOMS.length - 1);
+          }
+        });
+
+        element.addEventListener('pointermove', (e) => {
+          if (e.pointerId !== pointerId) return;
+          if (Math.hypot(e.clientX - startX, e.clientY - startY) > 5) moved = true;
+
+          const rect = roomStage.getBoundingClientRect();
+          const xPct = Math.max(6, Math.min(94, ((e.clientX - rect.left) / rect.width) * 100));
+          const yPct = Math.max(12, Math.min(89, ((e.clientY - rect.top) / rect.height) * 100));
+
+          element.style.left = `${xPct}%`;
+          element.style.top = `${yPct}%`;
+          onMove(xPct, yPct);
+
+          if (isPusheen) {
+            edgePrevDrop.classList.toggle('highlight', e.clientX < rect.left + 26 && state.pageIndex > 0);
+            edgeNextDrop.classList.toggle('highlight', e.clientX > rect.right - 26 && state.pageIndex < ROOMS.length - 1);
+          }
+        });
+
+        const finish = (e) => {
+          if (e.pointerId !== pointerId) return;
+          element.classList.remove('dragging');
+          element.releasePointerCapture(pointerId);
+          pointerId = null;
+
+          const rect = roomStage.getBoundingClientRect();
+          if (isPusheen) {
+            edgePrevDrop.classList.remove('active', 'highlight');
+            edgeNextDrop.classList.remove('active', 'highlight');
+
+            if (e.clientX < rect.left + 26 && state.pageIndex > 0) {
+              const target = state.pageIndex - 1;
+              state.pusheenRoomIndex = target;
+              state.pusheenPos = { x: 68, y: 63 };
+              goToPage(target, 'prev');
+              playSound('meow');
+              showToast(`Пушин перейшов у кімнату «${ROOMS[target].title}»!`);
+            } else if (e.clientX > rect.right - 26 && state.pageIndex < ROOMS.length - 1) {
+              const target = state.pageIndex + 1;
+              state.pusheenRoomIndex = target;
+              state.pusheenPos = { x: 32, y: 63 };
+              goToPage(target, 'next');
+              playSound('meow');
+              showToast(`Пушин перейшов у кімнату «${ROOMS[target].title}»!`);
+            } else if (!moved) {
+              pusheenActor.classList.remove('happy');
+              void pusheenActor.offsetWidth;
+              pusheenActor.classList.add('happy');
+              playSound('meow');
+              showToast('Мяв! Пушин радий тебе бачити.');
+            } else {
+              playSound('tap');
+            }
+          } else if (!moved) {
+            const reply = element.dataset.reply || 'Предмет відгукнувся!';
+            element.classList.remove('bounce');
+            void element.offsetWidth;
+            element.classList.add('bounce');
+            playSound('dress');
+            showToast(reply);
+          } else {
+            playSound('tap');
+          }
+
+          saveState();
+          element.removeEventListener('pointermove', onMove);
+        };
+
+        element.addEventListener('pointerup', finish);
+        element.addEventListener('pointercancel', finish);
+      }
+
+      function renderItems() {
+        const room = ROOMS[state.pageIndex];
+        const items = state.roomItemPositions[room.id] || room.items;
+        itemsLayer.innerHTML = '';
+
+        items.forEach((item) => {
+          const el = document.createElement('div');
+          el.className = 'draggable-item';
+          el.style.left = `${item.x}%`;
+          el.style.top = `${item.y}%`;
+          el.dataset.reply = item.reply;
+          el.setAttribute('aria-label', item.name);
+
+          const icon = document.createElement('span');
+          icon.textContent = item.icon;
+          icon.style.fontSize = `${item.size}px`;
+          icon.style.lineHeight = '1';
+
+          const chip = document.createElement('span');
+          chip.className = 'item-chip';
+          chip.textContent = item.name;
+
+          el.appendChild(icon);
+          el.appendChild(chip);
+
+          attachDrag(el, (nx, ny) => {
+            item.x = nx;
+            item.y = ny;
+          }, false);
+
+          itemsLayer.appendChild(el);
+        });
+      }
+
+      function syncPusheenStage() {
+        const isHere = state.pusheenRoomIndex === state.pageIndex;
+        pusheenActor.classList.toggle('hidden', !isHere);
+        pusheenActor.style.left = `${state.pusheenPos.x}%`;
+        pusheenActor.style.top = `${state.pusheenPos.y}%`;
+
+        const pRoom = ROOMS[state.pusheenRoomIndex];
+        pusheenRoomName.textContent = pRoom.title;
+        pusheenLocationTag.textContent = isHere ? 'Пушин тут' : `Пушин у: ${pRoom.title}`;
+      }
+
+      function renderNavigation() {
+        pageIndicator.textContent = `${state.pageIndex + 1} / ${ROOMS.length}`;
+        prevPageBtn.disabled = state.pageIndex === 0;
+        nextPageBtn.disabled = state.pageIndex === ROOMS.length - 1;
+
+        pageDots.innerHTML = '';
+        roomQuickList.innerHTML = '';
+
+        ROOMS.forEach((room, idx) => {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = `h-2.5 rounded-full transition-all ${
+            idx === state.pageIndex ? 'w-6 bg-[#d67b9c]' : 'w-2.5 bg-pink-200 hover:bg-pink-300'
+          }`;
+          dot.setAttribute('aria-label', `Сторінка ${idx + 1}: ${room.title}`);
+          dot.addEventListener('click', () => goToPage(idx));
+          pageDots.appendChild(dot);
+
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = `text-xs font-bold px-2.5 py-1 rounded-xl border transition ${
+            idx === state.pageIndex
+              ? 'bg-[#d8f1e5] text-[#335848] border-emerald-300'
+              : 'bg-white text-[#5c4b51] border-emerald-100 hover:bg-emerald-50'
+          }`;
+          pill.textContent = `${idx + 1}. ${room.title}`;
+          pill.addEventListener('click', () => goToPage(idx));
+          roomQuickList.appendChild(pill);
+        });
+      }
+
+      function renderBook() {
+        const room = ROOMS[state.pageIndex];
+        roomBadge.textContent = room.badge;
+        roomTitle.textContent = room.title;
+
+        roomStage.classList.remove('page-enter');
+        void roomStage.offsetWidth;
+        roomStage.classList.add('page-enter');
+
+        renderRoomBg(room.bgType);
+        renderItems();
+        syncPusheenStage();
+        renderNavigation();
+      }
+
+      function goToPage(newIndex, dir = null) {
+        if (newIndex < 0 || newIndex >= ROOMS.length || newIndex === state.pageIndex) return;
+        const direction = dir || (newIndex > state.pageIndex ? 'next' : 'prev');
+
+        flipOverlay.classList.remove('flip-next', 'flip-prev');
+        void flipOverlay.offsetWidth;
+        flipOverlay.classList.add(direction === 'next' ? 'flip-next' : 'flip-prev');
+        playSound('flip');
+
+        state.pageIndex = newIndex;
+        state.factIndex = newIndex % FACTS.length;
+        renderFact();
+        renderBook();
+        saveState();
+      }
+
+      // Кнопки та клавіатура
+      prevPageBtn.addEventListener('click', () => goToPage(state.pageIndex - 1, 'prev'));
+      nextPageBtn.addEventListener('click', () => goToPage(state.pageIndex + 1, 'next'));
+
+      document.getElementById('nextFactBtn').addEventListener('click', () => {
+        state.factIndex = (state.factIndex + 1) % FACTS.length;
+        renderFact();
+        playSound('tap');
+        saveState();
+      });
+
+      document.getElementById('summonPusheenBtn').addEventListener('click', () => {
+        state.pusheenRoomIndex = state.pageIndex;
+        state.pusheenPos = { x: 54, y: 63 };
+        syncPusheenStage();
+        pusheenActor.classList.remove('happy');
+        void pusheenActor.offsetWidth;
+        pusheenActor.classList.add('happy');
+        playSound('meow');
+        saveState();
+        showToast(`Пушин прибіг у кімнату «${ROOMS[state.pageIndex].title}»!`);
+      });
+
+      document.getElementById('soundToggleBtn').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        syncSoundUI();
+        saveState();
+        if (state.soundEnabled) playSound('dress');
+        showToast(state.soundEnabled ? 'Звуки увімкнено.' : 'Звуки вимкнено.');
+      });
+
+      document.getElementById('clearOutfitBtn').addEventListener('click', () => {
+        state.outfit.clear();
+        syncOutfit();
+        playSound('tap');
+        showToast('Усі аксесуари знято.');
+      });
+
+      document.getElementById('resetAllBtn').addEventListener('click', () => {
+        const room = ROOMS[state.pageIndex];
+        state.roomItemPositions[room.id] = room.items.map((item) => ({ ...item }));
+        if (state.pusheenRoomIndex === state.pageIndex) {
+          state.pusheenPos = { x: 54, y: 63 };
+        }
+        renderItems();
+        syncPusheenStage();
+        playSound('tap');
+        saveState();
+        showToast(`Позиції предметів у кімнаті «${room.title}» скинуто.`);
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') goToPage(state.pageIndex + 1, 'next');
+        if (e.key === 'ArrowLeft') goToPage(state.pageIndex - 1, 'prev');
+      });
+
+      // Ініціалізація
+      loadState();
+      attachDrag(pusheenActor, (nx, ny) => {
+        state.pusheenPos = { x: nx, y: ny };
+      }, true);
+      syncSoundUI();
+      syncOutfit();
+      renderFact();
+      renderBook();
+    })();
+  </script>
+</body>
+</html>
